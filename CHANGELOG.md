@@ -143,3 +143,5 @@
 * Fixed items disappearing when breaking tables and smeltery blocks that hold items.
     * Crafting Station, Tinker Station, Part Builder, Modifier Worktable, anvils, casting tables and basins, casting tanks, melters, heaters, and ducts now drop their contents. Smeltery and foundry controllers use the same fix.
     * Hilt looked up the inventory after the block had already been replaced, so it found nothing. Items lost before this fix cannot be recovered.
+* Fixed empty-hand right clicks doing nothing on some blocks while wearing a Modern Foundry chestplate or slime wings.
+    * The chestplate interaction only ran `useWithoutItem` before cancelling the event, so blocks reacting in `useItemOn`, such as Create's Depot and Mechanical Bearing, never received the click. It now follows the vanilla order.

@@ -1933,3 +1933,31 @@
 - Production build: `sh gradlew build` passed with `-Pneogradle.subsystems.decompiler.maxMemory=3g -Pneogradle.subsystems.decompiler.maxThreads=2`. The first attempt, without them, failed when the kernel OOM killer stopped the decompiler.
 - Tests created or run: a temporary headless GameTest (`runGameTestServer`) filled and broke 16 blocks: 6 tables/anvils, 3 chests, 3 casting tables/basins, casting tank, melter, heater, and duct. All dropped every inserted item, with no copy found in the dropped block item. With the new drop call disabled, all 16 dropped zero (chests included only because their own handler had been removed). The test, its structure, and the temporary run configuration were removed afterwards. `testJunit` reported NO-SOURCE.
 - Not covered: smeltery and foundry controllers (no item slots without a formed structure), breaking by a player or explosion, and manual client or modpack validation.
+
+## 2026-12-01 - Fix empty-hand block clicks while wearing a chestplate
+
+**Prompt / Task**
+- Create's Depot and Mechanical Bearing ignored empty-hand clicks in a modpack. `TASK.md` was empty, so the user request defined the scope.
+
+**What Changed**
+- `InteractionHandler.chestplateInteractWithBlock` now runs `useItemOn`, then `useWithoutItem` only for `PASS_TO_DEFAULT_BLOCK_INTERACTION` in the main hand.
+
+**Steps Taken**
+- Traced the bug to the chestplate handler, which cancels the event after calling only `useWithoutItem`. The user confirmed that removing the chestplate avoids it.
+- Checked the other `useWithoutItem` calls. The item frame and block fluid effect already follow the vanilla order; the harvest module is harvest-specific and was left unchanged.
+
+**Architecture / Module Ownership**
+- Relevant class/module change: `InteractionHandler`.
+- Owning module/system: tool interactions.
+- Existing logic reused or extracted: the block interaction order used by `BlockInteractFluidEffect`.
+- Net line change: +15/-1 in Java.
+- New files: none.
+- Build files updated: none.
+
+**Rationale / Tradeoffs**
+- The handler must keep cancelling the event to order the modifier hooks, so it has to perform every vanilla block step itself.
+
+**Build / Validation**
+- Production build: `sh gradlew build` passed with JDK 21 and `-Pneogradle.subsystems.decompiler.maxMemory=3g -Pneogradle.subsystems.decompiler.maxThreads=2`.
+- Manual validation: the same logic, as a separate mixin mod, was installed in a modpack, with no in-game result recorded. This source change has not been run in-game.
+- Tests created or run: no new tests. The build ran `test`: 195 tests, no failures (`testJunit` reported NO-SOURCE). None covers this interaction.
