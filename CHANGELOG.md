@@ -145,3 +145,5 @@
     * Hilt looked up the inventory after the block had already been replaced, so it found nothing. Items lost before this fix cannot be recovered.
 * Fixed empty-hand right clicks doing nothing on some blocks while wearing a Modern Foundry chestplate or slime wings.
     * The chestplate interaction only ran `useWithoutItem` before cancelling the event, so blocks reacting in `useItemOn`, such as Create's Depot and Mechanical Bearing, never received the click. It now follows the vanilla order.
+* Added optional Polymorph support to the Crafting Station.
+    * Conflicting recipes now show the Polymorph selection button, and the station crafts the selected recipe. All players viewing the same station share one result.
